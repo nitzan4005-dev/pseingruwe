@@ -1,0 +1,25 @@
+{
+  "name": "bomb-rush",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "esbuild src/native.js --bundle --minify --format=iife --global-name=NativeKit --outfile=www/js/vendor/native-kit.js",
+    "sync": "npm run build && cap sync",
+    "icons": "npx @capacitor/assets@4 generate --android --ios"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/haptics": "^9.0.0",
+    "@capacitor/ios": "^9.2.1",
+    "@capacitor/preferences": "^9.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.1",
+    "esbuild": "^0.28.2"
+  }
+}

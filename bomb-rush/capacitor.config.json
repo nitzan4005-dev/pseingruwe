@@ -1,0 +1,9 @@
+{
+  "appId": "com.bombrush.game",
+  "appName": "BOMB RUSH",
+  "webDir": "www",
+  "backgroundColor": "#141a4a",
+  "plugins": {
+    "SystemBars": { "hidden": true, "initialViewportFitValueHint": "cover" }
+  }
+}
