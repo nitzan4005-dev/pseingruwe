@@ -19,7 +19,15 @@ const icons={
  settings:'<g fill="white">'+[0,45,90,135].map(a=>'<rect x="13" y="1" width="6" height="30" transform="rotate('+a+' 16 16)"/>').join('')+'<circle cx="16" cy="16" r="12"/></g><circle cx="16" cy="16" r="6" fill="#393e82"/>',
  rank:'<path fill="#60ecff" d="M1 14H10V29H1Z"/><path fill="#ffcf16" d="M11 5H21V29H11Z"/><path fill="#ff7246" d="M22 18H31V29H22Z"/>'
 }
-const icon=k=>'<svg viewBox="0 0 32 32">'+icons[k]+'</svg>',btn=(label,action,cl='')=>'<button class="'+cl+'" onclick="'+action+'">'+label+'</button>'
+const icon=k=>'<svg viewBox="0 0 32 32">'+icons[k]+'</svg>'
+// Brand emblem: the eight fighter colours as one ring around a rush bolt.
+function emblem(){
+ const r=12.4,circ=2*Math.PI*r,seg=circ/8,arc=seg-1.35
+ return '<svg viewBox="0 0 32 32" class="emblem"><circle cx="16" cy="16" r="15" fill="#0b0e2b"/>'+
+ paints.map((p,i)=>'<circle cx="16" cy="16" r="'+r+'" fill="none" stroke="#'+p+'" stroke-width="4.4" stroke-dasharray="'+arc.toFixed(2)+' '+(circ-arc).toFixed(2)+'" stroke-dashoffset="'+(-i*seg).toFixed(2)+'" transform="rotate(-90 16 16)"/>').join('')+
+ '<circle cx="16" cy="16" r="9.9" fill="#171c4d" stroke="#080b26" stroke-width="1.3"/><path d="M18.5 7.4 11.3 17.8h3.9L13 24.6 20.7 14.2h-4.2z" fill="#ffdf36" stroke="#080b26" stroke-width="1.1" stroke-linejoin="round"/></svg>'
+}
+const btn=(label,action,cl='')=>'<button class="'+cl+'" onclick="'+action+'">'+label+'</button>'
 let running=false,paused=false,players=[],me=0,holder,flight,clock,radius,elapsed,fx=[],items=[],wait,shake=0,joy=[0,0],aim=[0,-1],ctx,last=0,now=0,toast=0,room='',host=false,online=false,watch=false,won=false
 let music=new Audio('assets/music.mp3');music.loop=true;music.volume=.24
 function audio(){ctx??=new AudioContext();ctx.resume();if(save.sound)music.play().catch(()=>{})}
@@ -27,7 +35,7 @@ function sound(f,d=.1,end=f/2,type='sine'){
  if(!ctx||!save.sound)return
  let o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime;o.type=type;o.frequency.value=f;o.frequency.exponentialRampToValueAtTime(end,t+d);g.gain.value=.12;g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ctx.destination);o.start();o.stop(t+d)
 }
-function closePanel(){resetInput();$('modal').hidden=true;paused=false;focusGame()}
+function closePanel(){resetInput();choosingFighter=false;$('modal').hidden=true;paused=false;focusGame()}
 function panel(title,body,back=true){$('modal').hidden=false;$('panel').dir=save.he?'rtl':'ltr';$('panel').innerHTML='<h2>'+title+'</h2>'+body+(back?btn(L('Back','חזרה'),'closePanel()'):'')}
 function day(){return new Date().toISOString().slice(0,10)}
 function daily(){if(save.date!==day()){save.date=day();save.claim=false;save.today=0;save.bonus=false}}
@@ -77,7 +85,7 @@ function menu(){
  const pending=nextHero(),unlock=pending>=0&&readyFor(pending)
  save.level??=1;seasonCheck();daily();autoPrizes();
  persist();if(hero)scene.remove(hero);hero=model(save.ch,0,true);scene.add(hero)
- $('menu').innerHTML='<div class="top"><div class="row"><button class="pill badge" onclick="playerCard()">'+icon('bomb')+clean(save.name)+'</button><button class="pill" onclick="fighter('+ (pending<0?0:pending) +')">'+icon('trophy')+save.trophies+(pending<0?'':unlock?' ✦':' / '+goals[pending])+'</button><span class="pill">'+icon('coin')+save.coins+'</span></div>'+'<div class="row">'+btn('💎 '+(save.gems??0),'shopX=0;storePanel()','pill')+btn('BOMB PASS <small>'+Math.floor((save.passGames??0)/3)+'/30</small>','bombPass()','ticket')+btn(icon('settings'),'settings()')+'</div>'+'</div><div id="logo"><div>BOMB</div><div>RUSH</div></div><div class="side left">'+btn(icon('shop')+L('Shop','חנות'),'shopX=0;storePanel()')+btn(icon('gift')+L('Prizes','פרסים')+' '+save.boxes,'chest()')+btn(icon('rank')+L('Ranks','דירוג'),'ranks()')+'</div><div class="side right">'+(SERVER?btn(icon('friends')+L('Friends','חברים'),'social()'):'')+btn(icon('tasks')+L('Modes','מצבים'),'modes()')+btn(icon('bomb')+L('Guide','מדריך'),'help()')+'</div><button id="heroInfo" aria-label="'+names[save.ch]+' · '+L('Fighters','דמויות')+'" onclick="collection()" ></button><div class="bottom"><button id="name" class="'+(unlock?'earned':'')+'" onclick="'+(unlock?'fighter('+pending+')':'collection()')+'">'+(unlock?'✦ '+L('Reveal ','לפתיחת ')+names[pending]:names[save.ch].toUpperCase()+' <small>· '+L('Power','כוח')+' '+(1+fighterRank(save.ch))+'</small>')+'</button>'+btn(modeList()[save.mode][0]+'  •  '+L('Random map','מפה בהגרלה')+'  ▾','modes()')+'<button class="gold" id="play" onclick="start()">'+icon('play')+L('PLAY','לשחק')+'</button></div>'
+ $('menu').innerHTML='<div class="top"><div class="row"><button class="pill badge" onclick="playerCard()">'+emblem()+clean(save.name)+'</button><button class="pill" onclick="fighter('+ (pending<0?0:pending) +')">'+icon('trophy')+save.trophies+(pending<0?'':unlock?' ✦':' / '+goals[pending])+'</button><span class="pill">'+icon('coin')+save.coins+'</span></div>'+'<div class="row">'+btn('💎 '+(save.gems??0),'shopX=0;storePanel()','pill')+btn('BOMB PASS <small>'+Math.floor((save.passGames??0)/3)+'/30</small>','bombPass()','ticket')+btn(icon('settings'),'settings()')+'</div>'+'</div><div id="logo"><div>BOMB</div><div>RUSH</div></div><div class="side left">'+btn(icon('shop')+L('Shop','חנות'),'shopX=0;storePanel()')+btn(icon('gift')+L('Prizes','פרסים')+' '+save.boxes,'chest()')+btn(icon('rank')+L('Ranks','דירוג'),'ranks()')+'</div><div class="side right">'+(SERVER?btn(icon('friends')+L('Friends','חברים'),'social()'):'')+btn(icon('tasks')+L('Modes','מצבים'),'modes()')+btn(icon('bomb')+L('Guide','מדריך'),'help()')+'</div><button id="heroInfo" aria-label="'+names[save.ch]+' · '+L('Fighters','דמויות')+'" onclick="collection()" ></button><div class="bottom"><button id="name" class="'+(unlock?'earned':'')+'" onclick="'+(unlock?'fighter('+pending+')':'collection()')+'">'+(unlock?'✦ '+L('Reveal ','לפתיחת ')+names[pending]:names[save.ch].toUpperCase()+' <small>· '+L('Power','כוח')+' '+(1+fighterRank(save.ch))+'</small>')+'</button>'+btn(modeList()[save.mode][0]+'  •  '+L('Random map','מפה בהגרלה')+'  ▾','modes()')+'<button class="gold" id="play" onclick="start()">'+icon('play')+L('PLAY','לשחק')+'</button></div>'
  lobbyReady()
 }
 function resetScene(){

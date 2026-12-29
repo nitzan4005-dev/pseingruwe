@@ -3,7 +3,7 @@ function insignia(i){
  return '<svg aria-hidden="true" viewBox="-3 -3 38 38"><path d="'+crests[i]+'" fill="#'+paints[i]+'" stroke="#100c35" stroke-width="2" stroke-linejoin="round"/><path d="M12 14L16 10 20 14 16 18Z" fill="white" opacity=".86"/></svg>'
 }
 // Reuse the game's own meshes for cards and the splash cast.
-let painter,spinAngle=0,draggingHero=false,slide=0,lastTab='all',query='',shopX=0
+let painter,spinAngle=0,draggingHero=false,slide=0,lastTab='all',query='',shopX=0,choosingFighter=false
 function portraitAt(el,i){
  const image=new Image()
  image.alt='';image.className='heroArt'
@@ -43,7 +43,7 @@ function collection(reset=true){
  if(reset){slide=0;lastTab='all';query=''}
  const count=names.filter((_,i)=>owned(i)).length
  const filters=[['all',L('All','הכול')],['owned',L('Mine','שלי')],['fav','♥']]
- panel('',`<div class="vault"><header>${btn('‹ '+L('Lobby','לובי'),'closePanel()')}<b>${L('Fighters','דמויות')} · ${count}/8</b>
+ panel('',`<div class="vault"><header>${btn('‹ '+L(choosingFighter?'Profile':'Lobby',choosingFighter?'פרופיל':'לובי'),choosingFighter?'playerCard()':'closePanel()')}<b>${L('Fighters','דמויות')} · ${count}/8</b>
  <input type="search" id="lookup" maxlength="18" placeholder="${L('Search','חיפוש')}" aria-label="${L('Search','חיפוש')}">
  ${filters.map(([k,t])=>btn(t,"filterCrew('"+k+"')",k===lastTab?'gold':'')).join('')}</header>
  <div class="rail" id="crew" dir="ltr"></div></div>`,false)
@@ -73,10 +73,15 @@ function inspectCrew(i){
  if($('crew'))slide=$('crew').scrollLeft
  heroInfo(i)
  $('panel').style.setProperty('--color','#'+colors[i].toString(16).padStart(6,'0'))
- const action=owned(i)?btn(L('Choose','בחירה'),'save.ch='+i+';menu();closePanel()','gold'):readyFor(i)?btn('✦ '+L('Reveal','פתיחה'),'reveal('+i+')','gold'):'<b>'+L('Still needed ','חסרים עוד ')+(goals[i]-save.trophies)+' 🏆</b>'
+ const action=owned(i)?btn(L('Choose','בחירה'),choosingFighter?'chooseFighter('+i+')':'save.ch='+i+';menu();closePanel()','gold'):readyFor(i)?btn('✦ '+L('Reveal','פתיחה'),'reveal('+i+')','gold'):'<b>'+L('Still needed ','חסרים עוד ')+(goals[i]-save.trophies)+' 🏆</b>'
  const price=upgradePrices[fighterRank(i)]
  const upgrade=owned(i)?btn(price?L('Upgrade ','שדרוג ')+price+icon('coin'):L('Max level','רמה מרבית'),'upgradePanel('+i+')','powerBuy'):''
  $('panel').insertAdjacentHTML('beforeend','<div class="crewActions">'+btn('‹ '+L('Fighters','דמויות'),'collection(false)')+btn(save.faves?.includes(i)?'♥':'♡','favoriteCrew('+i+',this)')+upgrade+action+'</div>')
+}
+function chooseFighter(i){
+ if(!owned(i))return
+ save.ch=i;choosingFighter=false
+ persist();menu();playerCard()
 }
 function upgradePanel(i){
  if(!owned(i))return
@@ -105,6 +110,7 @@ function favoriteCrew(i,button){
  save.faves=[...set];persist();button.textContent=set.has(i)?'♥':'♡'
 }
 function playerCard(){
+ choosingFighter=false
  const count=names.filter((_,i)=>owned(i)).length
  const stats=[[L('Trophies','גביעים'),save.trophies],[L('Wins','ניצחונות'),save.wins],[L('Matches','משחקים'),save.matches],[L('Passes','מסירות'),save.passes],[L('Win streak','רצף ניצחונות'),save.streak],[L('Fighters','דמויות'),count+'/8']]
  const medals=[['trophy',save.wins,1,L('1 win','ניצחון אחד')],['bomb',save.passes,10,L('10 passes','10 מסירות')],['friends',count,3,L('3 fighters','3 דמויות')],['play',save.matches,25,L('25 games','25 משחקים')],['rank',save.peak??save.trophies,100,L('100 cups','100 גביעים')]]
@@ -114,7 +120,7 @@ function playerCard(){
  panel('',`<div class="playerSheet">
  <header>${btn('‹ '+L('Lobby','לובי'),'closePanel()')}<b>${L('Player profile','פרופיל שחקן')}</b>${btn(L('Edit name','עריכת שם'),'setupPlayer(true)')}</header>
  <div class="showcase"><b dir="auto">${clean(save.name)}</b>
- <div class="bannerRush"><div id="myFace"></div><footer>${names[save.ch].toUpperCase()} <span dir="${dir}">${L('LV ','שלב ')}${1+Math.floor(save.matches/3)}</span></footer></div></div>
+ <div class="bannerRush"><div id="myFace"></div><footer>${names[save.ch].toUpperCase()} <span dir="${dir}">${L('LV ','שלב ')}${1+Math.floor(save.matches/3)}</span></footer></div>${btn(L('Change fighter','החלפת דמות'),'choosingFighter=true;collection()','switchFighter')}</div>
  <section class="scoreRush" dir="${dir}">
  <div class="rankRush">${icon('trophy')}<div><b>${tier()}</b><i style="--fill:${fill}%"></i></div></div>
  <div class="numbers">${stats.map(([k,v])=>'<div>'+k+'<b dir="ltr">'+v+'</b></div>').join('')}</div>
