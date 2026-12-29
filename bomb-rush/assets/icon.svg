@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- BOMB RUSH app icon: the mark on the night-blue arena background. Source for assets/icon-*.png and the store icons. -->
+  <defs>
+    <radialGradient id="night" cx=".5" cy=".32" r=".82">
+      <stop offset="0" stop-color="#2C3585"/>
+      <stop offset=".62" stop-color="#141A4C"/>
+      <stop offset="1" stop-color="#080B24"/>
+    </radialGradient>
+    <linearGradient id="crest" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#67DAFF"/>
+      <stop offset=".5" stop-color="#2E92F4"/>
+      <stop offset="1" stop-color="#1A48B6"/>
+    </linearGradient>
+    <linearGradient id="bolt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFF68F"/>
+      <stop offset=".5" stop-color="#FFD32E"/>
+      <stop offset="1" stop-color="#FF9B0C"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#night)"/>
+  <circle cx="256" cy="230" r="168" fill="#3F4CC4" opacity=".28"/>
+  <g transform="translate(76.8 74.8) scale(5.6) rotate(-6 32 32)">
+    <path d="M32 4.5 55 12.4V31.5C55 45.4 45.2 55.4 32 60.2 18.8 55.4 9 45.4 9 31.5V12.4Z" fill="url(#crest)" stroke="#0B1030" stroke-width="3.4" stroke-linejoin="round"/>
+    <path d="M37.5 14.5 20.6 36.4h9.6L25.6 51l18.4-23.4H33.6Z" fill="url(#bolt)" stroke="#0B1030" stroke-width="2.2" stroke-linejoin="round"/>
+  </g>
+</svg>

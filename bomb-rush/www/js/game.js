@@ -20,12 +20,11 @@ const icons={
  rank:'<path fill="#60ecff" d="M1 14H10V29H1Z"/><path fill="#ffcf16" d="M11 5H21V29H11Z"/><path fill="#ff7246" d="M22 18H31V29H22Z"/>'
 }
 const icon=k=>'<svg viewBox="0 0 32 32">'+icons[k]+'</svg>'
-// Brand emblem: the eight fighter colours as one ring around a rush bolt.
+// Brand emblem — same artwork as assets/logo.svg: blue crest, gold rush bolt.
 function emblem(){
- const r=12.4,circ=2*Math.PI*r,seg=circ/8,arc=seg-1.35
- return '<svg viewBox="0 0 32 32" class="emblem"><circle cx="16" cy="16" r="15" fill="#0b0e2b"/>'+
- paints.map((p,i)=>'<circle cx="16" cy="16" r="'+r+'" fill="none" stroke="#'+p+'" stroke-width="4.4" stroke-dasharray="'+arc.toFixed(2)+' '+(circ-arc).toFixed(2)+'" stroke-dashoffset="'+(-i*seg).toFixed(2)+'" transform="rotate(-90 16 16)"/>').join('')+
- '<circle cx="16" cy="16" r="9.9" fill="#171c4d" stroke="#080b26" stroke-width="1.3"/><path d="M18.5 7.4 11.3 17.8h3.9L13 24.6 20.7 14.2h-4.2z" fill="#ffdf36" stroke="#080b26" stroke-width="1.1" stroke-linejoin="round"/></svg>'
+ return '<svg viewBox="0 0 64 64" class="emblem"><defs><linearGradient id="emCrest" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#67DAFF"/><stop offset=".5" stop-color="#2E92F4"/><stop offset="1" stop-color="#1A48B6"/></linearGradient><linearGradient id="emBolt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF68F"/><stop offset=".5" stop-color="#FFD32E"/><stop offset="1" stop-color="#FF9B0C"/></linearGradient></defs>'+
+ '<g transform="rotate(-6 32 32)"><path d="M32 4.5 55 12.4V31.5C55 45.4 45.2 55.4 32 60.2 18.8 55.4 9 45.4 9 31.5V12.4Z" fill="url(#emCrest)" stroke="#0B1030" stroke-width="3.4" stroke-linejoin="round"/>'+
+ '<path d="M37.5 14.5 20.6 36.4h9.6L25.6 51l18.4-23.4H33.6Z" fill="url(#emBolt)" stroke="#0B1030" stroke-width="2.2" stroke-linejoin="round"/></g></svg>'
 }
 const btn=(label,action,cl='')=>'<button class="'+cl+'" onclick="'+action+'">'+label+'</button>'
 let running=false,paused=false,players=[],me=0,holder,flight,clock,radius,elapsed,fx=[],items=[],wait,shake=0,joy=[0,0],aim=[0,-1],ctx,last=0,now=0,toast=0,room='',host=false,online=false,watch=false,won=false
